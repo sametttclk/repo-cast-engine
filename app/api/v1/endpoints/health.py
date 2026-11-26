@@ -14,6 +14,8 @@ async def get_health_status():
     - Service status
     - Symmetric encryption master key status
     - AI Provider readiness (Gemini, GitHub, TTS, LipSync)
+    - Colab T4 GPU Worker tunnel configuration
+    - FFmpeg binary availability
     - Output storage directory readiness
     """
     settings = get_settings()
@@ -29,6 +31,9 @@ async def get_health_status():
     # Check output directory
     os.makedirs(settings.STORAGE_DIR, exist_ok=True)
     storage_ready = os.path.isdir(settings.STORAGE_DIR) and os.access(settings.STORAGE_DIR, os.W_OK)
+
+    # Resolve ffmpeg binary
+    ffmpeg_binary = settings.get_ffmpeg_binary()
 
     return {
         "status": "healthy",
@@ -46,17 +51,27 @@ async def get_health_status():
                 "server_key_configured": bool(settings.GEMINI_API_KEY),
                 "fallback_mode": not bool(settings.GEMINI_API_KEY),
             },
+            "visual": {
+                "provider": "hybrid_imagen_pillow",
+                "default_resolution": "1920x1080",
+            },
             "github": {
                 "token_configured": bool(settings.GITHUB_TOKEN),
             },
             "tts": {
                 "provider": settings.TTS_PROVIDER,
-                "status": "ready",
+                "colab_worker_configured": bool(settings.COLAB_WORKER_URL),
+                "local_fallback": "edge-tts",
             },
             "lipsync": {
                 "provider": settings.LIPSYNC_PROVIDER,
-                "status": "ready",
+                "colab_worker_configured": bool(settings.COLAB_WORKER_URL),
+                "local_fallback": "ffmpeg-animated-avatar",
             },
+        },
+        "engine": {
+            "ffmpeg_binary": ffmpeg_binary,
+            "default_avatar_present": os.path.isfile(settings.DEFAULT_AVATAR_PATH),
         },
         "storage": {
             "directory": settings.STORAGE_DIR,

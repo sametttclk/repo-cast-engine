@@ -108,7 +108,7 @@ class KeyManager:
             # Try decrypting in case client passed Fernet token directly
             try:
                 # Fernet tokens are 100+ chars, start with gAAAAA
-                if candidate.startswith("gAAAAA"):
+                if candidate.startswith("gAAAAA") and len(candidate) > 60:
                     return cls.decrypt_secret(candidate)
             except Exception:
                 pass

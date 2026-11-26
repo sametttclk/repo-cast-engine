@@ -34,6 +34,8 @@ class Job(BaseModel):
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     storyboard: Optional[VideoStoryboard] = None
+    output_video_path: Optional[str] = None
+    download_url: Optional[str] = None
     error_message: Optional[str] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
@@ -54,7 +56,7 @@ class AnalyzeJobRequest(BaseModel):
     )
     language: str = Field(
         default="en",
-        description="Target spoken and visual language (ISO code, e.g. 'en')",
+        description="Target spoken and visual language (ISO code, e.g. 'en', 'tr')",
     )
 
 
@@ -70,5 +72,7 @@ class JobResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     storyboard: Optional[VideoStoryboard] = None
+    output_video_path: Optional[str] = None
+    download_url: Optional[str] = None
     error_message: Optional[str] = None
     metadata: Dict[str, Any] = Field(default_factory=dict)
